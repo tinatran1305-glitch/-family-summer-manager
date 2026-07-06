@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quản lý Khối Nghỉ Hè</title>
+
+<style>
+body{
+    font-family:Arial;
+    background:#f2f7ff;
+    margin:20px;
+}
+
+.container{
+    max-width:1000px;
+    margin:auto;
+}
+
+h1{
+    text-align:center;
+    color:#1565c0;
+}
+
+.card{
+    background:white;
+    padding:20px;
+    margin-top:20px;
+    border-radius:10px;
+    box-shadow:0 3px 10px rgba(0,0,0,.15);
+}
+
+input,select{
+    padding:10px;
+    margin:5px;
+}
+
+button{
+    padding:10px 20px;
+    background:#1565c0;
+    color:white;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#0d47a1;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:10px;
+}
+
+table th,table td{
+    border:1px solid #ddd;
+    padding:10px;
+    text-align:center;
+}
+
+.done{
+    background:#c8e6c9;
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<h1>🏖️ Quản lý Khối Nghỉ Hè</h1>
+
+<div class="card">
+
+<h2>📱 Quản lý thiết bị điện tử</h2>
+
+<input type="date" id="deviceDate">
+
+<input type="number"
+id="deviceTime"
+placeholder="Số phút">
+
+<select id="deviceType">
+<option>Điện thoại</option>
+<option>Máy tính</option>
+<option>TV</option>
+<option>Máy tính bảng</option>
+</select>
+
+<button onclick="addDevice()">
+Lưu
+</button>
+
+<table id="deviceTable">
+
+<tr>
+
+<th>Ngày</th>
+
+<th>Thiết bị</th>
+
+<th>Phút sử dụng</th>
+
+</tr>
+
+</table>
+
+<h3 id="tong"></h3>
+
+</div>
+
+<div class="card">
+
+<h2>📅 Thời khóa biểu hè</h2>
+
+<input id="taskTime" placeholder="07:00">
+
+<input id="taskName" placeholder="Hoạt động">
+
+<button onclick="addTask()">
+Thêm
+</button>
+
+<table id="taskTable">
+
+<tr>
+
+<th>Giờ</th>
+
+<th>Hoạt động</th>
+
+<th>Hoàn thành</th>
+
+</tr>
+
+</table>
+
+</div>
+
+</div>
+
+<script>
+
+let devices=JSON.parse(localStorage.getItem("devices"))||[];
+
+let tasks=JSON.parse(localStorage.getItem("tasks"))||[];
+
+function save(){
+
+localStorage.setItem("devices",JSON.stringify(devices));
+
+localStorage.setItem("tasks",JSON.stringify(tasks));
+
+}
+
+function addDevice(){
+
+let d=document.getElementById("deviceDate").value;
+
+let t=document.getElementById("deviceTime").value;
+
+let type=document.getElementById("deviceType").value;
+
+if(d==""||t=="") return;
+
+devices.push({
+
+date:d,
+
+time:Number(t),
+
+type:type
+
+});
+
+save();
+
+renderDevices();
+
+}
+
+function renderDevices(){
+
+let html=`<tr>
+
+<th>Ngày</th>
+
+<th>Thiết bị</th>
+
+<th>Phút</th>
+
+</tr>`;
+
+let tong=0;
+
+devices.forEach(i=>{
+
+tong+=i.time;
+
+html+=`
+
+<tr>
+
+<td>${i.date}</td>
+
+<td>${i.type}</td>
+
+<td>${i.time}</td>
+
+</tr>
+
+`;
+
+});
+
+document.getElementById("deviceTable").innerHTML=html;
+
+document.getElementById("tong").innerHTML="Tổng thời gian: "+tong+" phút";
+
+}
+
+function addTask(){
+
+let time=document.getElementById("taskTime").value;
+
+let name=document.getElementById("taskName").value;
+
+if(name=="") return;
+
+tasks.push({
+
+time,
+
+name,
+
+done:false
+
+});
+
+save();
+
+renderTasks();
+
+}
+
+function renderTasks(){
+
+let html=`<tr>
+
+<th>Giờ</th>
+
+<th>Hoạt động</th>
+
+<th>Hoàn thành</th>
+
+</tr>`;
+
+tasks.forEach((t,index)=>{
+
+html+=`
+
+<tr class="${t.done?'done':''}">
+
+<td>${t.time}</td>
+
+<td>${t.name}</td>
+
+<td>
+
+<input type="checkbox"
+
+${t.done?'checked':''}
+
+onchange="toggle(${index})">
+
+</td>
+
+</tr>
+
+`;
+
+});
+
+document.getElementById("taskTable").innerHTML=html;
+
+}
+
+function toggle(i){
+
+tasks[i].done=!tasks[i].done;
+
+save();
+
+renderTasks();
+
+}
+
+renderDevices();
+
+renderTasks();
+
+</script>
+
+</body>
+</html>
